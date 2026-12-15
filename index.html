@@ -6,268 +6,34 @@
 <title>Zelvra Labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #080c10;
-    --surface: #0f1520;
-    --border: rgba(255,255,255,0.07);
-    --accent: #00e5c0;
-    --accent2: #4f8cff;
-    --c1: #F0C040;
-    --c2: #5FD498;
-    --c3: #6AADFF;
-    --c4: #E06EBB;
-    --text: #e8edf5;
-    --muted: #5a6478;
-    --font-display: 'Syne', sans-serif;
-    --font-mono: 'DM Mono', monospace;
-  }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-display);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 100; opacity: 0.4;
-  }
-
-  .blob { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.1; pointer-events: none; }
-  .blob-1 { width: 600px; height: 600px; background: var(--c3); top: -200px; right: -100px; }
-  .blob-2 { width: 500px; height: 500px; background: var(--c4); bottom: -150px; left: -100px; }
-
-  /* NAV */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1.25rem 3rem;
-    border-bottom: 1px solid var(--border);
-    background: rgba(8,12,16,0.7);
-    backdrop-filter: blur(20px);
-  }
-  .logo { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-  .logo span { color: var(--accent); }
-  .nav-tag {
-    font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
-    letter-spacing: 0.15em; text-transform: uppercase;
-    border: 1px solid var(--border); padding: 0.35rem 0.8rem; border-radius: 2rem;
-  }
-
-  /* HERO */
-  .hero {
-    min-height: 100vh;
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 8rem 3rem 4rem;
-    max-width: 1100px; margin: 0 auto; position: relative;
-  }
-
-  .hero-eyebrow {
-    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.25em;
-    text-transform: uppercase; color: var(--accent); margin-bottom: 2rem;
-    opacity: 0; animation: fadeUp 0.8s ease forwards 0.2s;
-  }
-
-  h1 {
-    font-size: clamp(3rem, 8vw, 6.5rem); font-weight: 800;
-    line-height: 1.0; letter-spacing: -0.03em; margin-bottom: 2rem;
-    opacity: 0; animation: fadeUp 0.8s ease forwards 0.4s;
-  }
-
-  h1 em { font-style: normal; color: var(--accent); }
-
-  .hero-sub {
-    font-family: var(--font-mono); font-size: 1rem; color: var(--muted);
-    line-height: 1.7; max-width: 480px; font-weight: 300;
-    opacity: 0; animation: fadeUp 0.8s ease forwards 0.6s;
-  }
-
-  /* SECTION */
-  .section { max-width: 1100px; margin: 0 auto; padding: 6rem 3rem; }
-
-  .section-label {
-    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.3em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 3rem;
-    display: flex; align-items: center; gap: 1rem;
-  }
-  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); max-width: 200px; }
-
-  /* CLUSTER FEATURE CARD */
-  .cluster-card {
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-  }
-
-  .cluster-info {
-    padding: 3rem;
-    border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; justify-content: center;
-  }
-
-  .app-tag {
-    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em;
-    text-transform: uppercase; color: var(--accent); margin-bottom: 1rem;
-  }
-
-  .app-name { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1rem; }
-
-  .app-desc {
-    font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted);
-    line-height: 1.8; font-weight: 300; margin-bottom: 2rem;
-  }
-
-  .feature-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pill {
-    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em;
-    text-transform: uppercase; padding: 0.3rem 0.8rem;
-    border: 1px solid var(--border); border-radius: 2rem; color: var(--muted);
-  }
-
-  .app-status {
-    margin-top: 2rem; display: inline-flex; align-items: center; gap: 0.5rem;
-    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
-  }
-  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
-
-  /* CLUSTER MINI PREVIEW */
-  .cluster-preview {
-    padding: 3rem 2.5rem;
-    background: var(--surface);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
-  }
-
-  .preview-label {
-    font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em;
-    text-transform: uppercase; color: var(--muted);
-    align-self: flex-start;
-  }
-
-  .word-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%;
-  }
-
-  .word-tile {
-    background: #1a1a22; border: 1px solid #2a2a36;
-    border-radius: 6px; padding: 0.7rem 0.4rem;
-    text-align: center; font-weight: 700; font-size: 0.72rem;
-    letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--text); cursor: default;
-    transition: all 0.2s;
-  }
-  .word-tile.sel { background: #3a3a50; border-color: #6a6a90; transform: scale(1.04); }
-
-  .solved-rows { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-  .solved-row {
-    border-radius: 6px; padding: 0.7rem 1rem;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .solved-row-label { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; }
-  .solved-row-words { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; opacity: 0.7; }
-
-  .r1 { background: rgba(240,192,64,0.15); border: 1px solid rgba(240,192,64,0.3); color: #F0C040; }
-  .r2 { background: rgba(95,212,152,0.15); border: 1px solid rgba(95,212,152,0.3); color: #5FD498; }
-
-  .live-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
-  .live-tile {
-    background: #1a1a22; border: 1px solid #2a2a36;
-    border-radius: 6px; padding: 0.6rem 0.3rem;
-    text-align: center; font-weight: 700; font-size: 0.65rem;
-    letter-spacing: 0.04em; text-transform: uppercase; color: var(--text);
-  }
-  .live-tile.s { background: #2a2a40; border-color: #6AADFF44; color: var(--c3); }
-
-  /* COMING SOON */
-  .coming-soon {
-    border: 1px solid var(--border); padding: 2.5rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 2rem;
-    margin-top: 1.5px; background: var(--surface);
-  }
-  .coming-soon-text h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
-  .coming-soon-text p { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-weight: 300; }
-  .coming-tag {
-    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em;
-    text-transform: uppercase; color: var(--accent2);
-    border: 1px solid rgba(79,140,255,0.3); padding: 0.4rem 1rem; border-radius: 2rem;
-    white-space: nowrap;
-  }
-
-  /* ABOUT */
-  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-  .about-text h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 700; line-height: 1.15; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
-  .about-text p { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); line-height: 1.8; font-weight: 300; }
-
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
-  .stat { background: var(--bg); padding: 2rem; transition: background 0.3s; }
-  .stat:hover { background: var(--surface); }
-  .stat-num { font-size: 2.5rem; font-weight: 800; color: var(--accent); letter-spacing: -0.04em; display: block; }
-  .stat-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 0.25rem; display: block; }
-
-  /* CONTACT */
-  .contact-block { border: 1px solid var(--border); padding: 4rem; position: relative; overflow: hidden; }
-  .contact-block::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,229,192,0.03), transparent 60%); }
-  .contact-block h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.02em; }
-  .contact-block p { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); margin-bottom: 2rem; font-weight: 300; }
-  .contact-link {
-    display: inline-flex; align-items: center; gap: 0.75rem;
-    font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent);
-    text-decoration: none; letter-spacing: 0.05em;
-    border-bottom: 1px solid rgba(0,229,192,0.3); padding-bottom: 0.2rem;
-    transition: border-color 0.2s, gap 0.2s;
-  }
-  .contact-link:hover { border-color: var(--accent); gap: 1.25rem; }
-
-  footer {
-    border-top: 1px solid var(--border); padding: 2rem 3rem;
-    display: flex; justify-content: space-between; align-items: center;
-    max-width: 1100px; margin: 0 auto;
-  }
-  .footer-copy { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; }
-  .divider { max-width: 1100px; margin: 0 auto; height: 1px; background: var(--border); }
-
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-
-  @media (max-width: 768px) {
-    nav { padding: 1rem 1.5rem; }
-    .hero { padding: 7rem 1.5rem 3rem; }
-    .section { padding: 4rem 1.5rem; }
-    .cluster-card { grid-template-columns: 1fr; }
-    .cluster-info { border-right: none; border-bottom: 1px solid var(--border); padding: 2rem; }
-    .cluster-preview { padding: 2rem 1.5rem; }
-    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-    .contact-block { padding: 2.5rem 1.5rem; }
-    .coming-soon { flex-direction: column; align-items: flex-start; }
-    footer { flex-direction: column; gap: 1rem; padding: 2rem 1.5rem; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="blob blob-1"></div>
-<div class="blob blob-2"></div>
-
+<div class="bg" aria-hidden="true"><div class="glows"></div><div class="stars"></div><span style="left:28.9%;top:21.1%;width:14px;height:14px;background:#7FE8FF;opacity:0.16"></span><span style="left:75.5%;top:54.3%;width:46px;height:46px;background:#7FE8FF;opacity:0.17"></span><span style="left:37.4%;top:70.8%;width:40px;height:40px;background:#7FE8FF;opacity:0.08"></span><span style="left:92.2%;top:80.7%;width:56px;height:56px;background:#6AADFF;opacity:0.15"></span><span style="left:64.4%;top:57.7%;width:97px;height:97px;background:#E8C46A;opacity:0.22"></span><span style="left:83.7%;top:33.2%;width:30px;height:30px;background:#E06EBB;opacity:0.12"></span><span style="left:93.7%;top:55.7%;width:30px;height:30px;background:#7FE8FF;opacity:0.21"></span><span style="left:56.1%;top:50.9%;width:16px;height:16px;background:#F0C040;opacity:0.10"></span><span style="left:36.5%;top:34.4%;width:20px;height:20px;background:#7FE8FF;opacity:0.22"></span><span style="left:40.6%;top:28.4%;width:25px;height:25px;background:#5FD498;opacity:0.14"></span><span style="left:61.4%;top:23.3%;width:37px;height:37px;background:#E8C46A;opacity:0.14"></span><span style="left:63.4%;top:51.6%;width:85px;height:85px;background:#F5A14A;opacity:0.18"></span><span style="left:70.8%;top:25.1%;width:62px;height:62px;background:#F5A14A;opacity:0.13"></span><span style="left:79.5%;top:87.8%;width:31px;height:31px;background:#6AADFF;opacity:0.20"></span><span style="left:15.4%;top:7.8%;width:18px;height:18px;background:#E8C46A;opacity:0.11"></span><span style="left:45.7%;top:59.3%;width:26px;height:26px;background:#E06EBB;opacity:0.22"></span><span style="left:88.5%;top:90.8%;width:116px;height:116px;background:#9a6bff;opacity:0.11"></span><span style="left:7.6%;top:0.2%;width:14px;height:14px;background:#F5A14A;opacity:0.11"></span><span style="left:68.8%;top:23.8%;width:61px;height:61px;background:#E8C46A;opacity:0.11"></span><span style="left:11.8%;top:48.9%;width:57px;height:57px;background:#6AADFF;opacity:0.22"></span><span style="left:2.1%;top:90.0%;width:90px;height:90px;background:#E06EBB;opacity:0.22"></span><span style="left:26.6%;top:22.3%;width:64px;height:64px;background:#E06EBB;opacity:0.16"></span><span style="left:70.1%;top:71.4%;width:19px;height:19px;background:#F0C040;opacity:0.08"></span><span style="left:13.1%;top:68.8%;width:27px;height:27px;background:#E8C46A;opacity:0.08"></span><span style="left:99.3%;top:95.4%;width:113px;height:113px;background:#9a6bff;opacity:0.14"></span><span style="left:88.2%;top:39.8%;width:37px;height:37px;background:#E06EBB;opacity:0.13"></span><span style="left:35.1%;top:62.2%;width:78px;height:78px;background:#7FE8FF;opacity:0.12"></span><span style="left:19.9%;top:31.2%;width:54px;height:54px;background:#E8C46A;opacity:0.23"></span><span style="left:91.8%;top:20.0%;width:86px;height:86px;background:#7FE8FF;opacity:0.09"></span><span style="left:77.1%;top:94.6%;width:50px;height:50px;background:#F0C040;opacity:0.10"></span><span style="left:66.3%;top:52.2%;width:24px;height:24px;background:#F5A14A;opacity:0.15"></span><span style="left:75.1%;top:2.6%;width:50px;height:50px;background:#5FD498;opacity:0.16"></span><span style="left:29.1%;top:23.6%;width:33px;height:33px;background:#7FE8FF;opacity:0.14"></span><span style="left:82.3%;top:91.5%;width:22px;height:22px;background:#E8C46A;opacity:0.18"></span><div class="vig"></div></div>
 <nav>
-  <div class="logo">Zelvra<span>.</span>Labs</div>
+  <a class="logo" href="index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
   <div class="nav-tag">Independent App Studio</div>
 </nav>
-
+<main>
 <section class="hero">
-  <div class="hero-eyebrow">Android Games & Apps</div>
-  <h1>Built to<br>play. Built<br>to <em>last.</em></h1>
-  <p class="hero-sub">We make focused, well-crafted Android games and tools. No dark patterns. Just things worth your time.</p>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">Android Games &amp; Apps</div>
+      <h1>Built to<br>play. Built<br>to <em>last.</em></h1>
+      <p class="hero-sub">We make focused, well-crafted Android games and tools. No dark patterns. Just things worth your time.</p>
+      <!-- MOCKUP ADDITION (not on the live site): links to the studio's itch.io games, pending approval -->
+      <p class="hero-note">Also playable on <a href="https://scitsy.itch.io">itch.io</a></p>
+    </div>
+    <div class="fan">
+      <!-- MOCKUP ADDITION: decorative cover fan linking to itch.io pages -->
+      <a href="https://scitsy.itch.io/realm-eternal"><img src="assets/realm_eternal_v2.png" alt="Realm Eternal on itch.io" width="630" height="500"></a>
+      <a href="https://scitsy.itch.io/cluster"><img src="assets/cluster_v2.png" alt="CLUSTER on itch.io" width="630" height="500"></a>
+      <a href="https://scitsy.itch.io/cluster-demo"><img src="assets/cluster_demo_v2.png" alt="CLUSTER Demo on itch.io" width="630" height="500"></a>
+      <a href="https://scitsy.itch.io/heapworks"><img src="assets/heapworks_v2.png" alt="Heapworks on itch.io" width="630" height="500"></a>
+      <a href="https://scitsy.itch.io/quantum-field"><img src="assets/quantum_field_v2.png" alt="Quantum Field on itch.io" width="630" height="500"></a>
+    </div>
+  </div>
+  <div class="floor" aria-hidden="true"><div></div></div>
 </section>
 
 <div class="divider"></div>
@@ -275,7 +41,7 @@
 <section class="section">
   <div class="section-label">Our Apps</div>
 
-  <div class="cluster-card">
+  <div class="cluster-card glass">
     <div class="cluster-info">
       <div class="app-tag">Android · Word Puzzle</div>
       <div class="app-name">Cluster</div>
@@ -294,36 +60,34 @@
     </div>
 
     <div class="cluster-preview">
-      <div class="preview-label">How it looks</div>
-
-      <!-- Solved rows -->
-      <div class="solved-rows">
-        <div class="solved-row r1">
-          <div class="solved-row-label">Things that BUZZ</div>
-          <div class="solved-row-words">BEE · PHONE · CROWD · SAW</div>
+      <div class="preview-panel">
+        <div class="preview-label">How it looks</div>
+        <div class="solved-rows">
+          <div class="solved-row r1">
+            <div class="solved-row-label">Things that BUZZ</div>
+            <div class="solved-row-words">BEE · PHONE · CROWD · SAW</div>
+          </div>
+          <div class="solved-row r2">
+            <div class="solved-row-label">___ BALL</div>
+            <div class="solved-row-words">FIRE · BASKET · FOOT · SNOW</div>
+          </div>
         </div>
-        <div class="solved-row r2">
-          <div class="solved-row-label">___ BALL</div>
-          <div class="solved-row-words">FIRE · BASKET · FOOT · SNOW</div>
+        <div class="live-tiles">
+          <div class="live-tile s">CLOUD</div>
+          <div class="live-tile">RIVER</div>
+          <div class="live-tile s">STORM</div>
+          <div class="live-tile">FORGE</div>
+          <div class="live-tile">LAMP</div>
+          <div class="live-tile s">THUNDER</div>
+          <div class="live-tile">GROVE</div>
+          <div class="live-tile s">FLASH</div>
         </div>
+        <div class="preview-label preview-cap">4 selected · tap Submit to guess</div>
       </div>
-
-      <!-- Live tile grid -->
-      <div class="live-tiles">
-        <div class="live-tile s">CLOUD</div>
-        <div class="live-tile">RIVER</div>
-        <div class="live-tile s">STORM</div>
-        <div class="live-tile">FORGE</div>
-        <div class="live-tile">LAMP</div>
-        <div class="live-tile s">THUNDER</div>
-        <div class="live-tile">GROVE</div>
-        <div class="live-tile s">FLASH</div>
-      </div>
-      <div class="preview-label" style="align-self:center; margin-top:-0.5rem;">4 selected · tap Submit to guess</div>
     </div>
   </div>
 
-  <div class="coming-soon">
+  <div class="coming-soon glass">
     <div class="coming-soon-text">
       <h3>More on the way</h3>
       <p>More focused apps and games are in the pipeline — built with the same care as everything we ship.</p>
@@ -342,22 +106,10 @@
       <p>Zelvra Labs is an independent Android studio. We build games and tools we'd actually want to use — polished, purposeful, and free of the junk that clutters most apps.</p>
     </div>
     <div class="stats">
-      <div class="stat">
-        <span class="stat-num">01</span>
-        <span class="stat-label">Game in dev</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">∞</span>
-        <span class="stat-label">Ideas queued</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">0</span>
-        <span class="stat-label">Bloat tolerated</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num">100%</span>
-        <span class="stat-label">Independent</span>
-      </div>
+      <div class="stat glass"><span class="stat-num">01</span><span class="stat-label">Game in dev</span></div>
+      <div class="stat glass"><span class="stat-num">∞</span><span class="stat-label">Ideas queued</span></div>
+      <div class="stat glass"><span class="stat-num">0</span><span class="stat-label">Bloat tolerated</span></div>
+      <div class="stat glass"><span class="stat-num">100%</span><span class="stat-label">Independent</span></div>
     </div>
   </div>
 </section>
@@ -366,17 +118,17 @@
 
 <section class="section">
   <div class="section-label">Contact</div>
-  <div class="contact-block">
+  <div class="contact-block glass">
     <h2>Get in touch.</h2>
     <p>Questions, feedback, or just want to say hi — we're reachable.</p>
     <a href="mailto:ZelvraLabs@gmail.com" class="contact-link">ZelvraLabs@gmail.com →</a>
   </div>
 </section>
+</main>
 
 <footer>
-  <div class="logo">Zelvra<span style="color:var(--accent)">.</span>Labs</div>
-  <div class="footer-copy">© 2025 Zelvra Labs · All rights reserved · <a href="privacy.html" style="color:inherit;text-decoration:underline;opacity:0.6;">Privacy Policy</a></div>
+  <a class="logo" href="index.html" style="font-size:.9rem"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
+  <div class="footer-copy">© 2025 Zelvra Labs · All rights reserved · <a href="privacy.html">Privacy Policy</a></div>
 </footer>
-
 </body>
 </html>
