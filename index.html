@@ -26,162 +26,181 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>if('IntersectionObserver' in window)document.documentElement.className='js'</script>
 </head>
-<body>
+<body data-mood="studio">
 <a class="skip" href="#games">Skip to games</a>
-<div class="bg" aria-hidden="true"><div class="glows"></div><div class="stars"></div><div class="vig"></div></div>
+<div class="bg" aria-hidden="true"><i class="layer l-studio"></i><i class="layer l-realm"></i><i class="layer l-cluster"></i><i class="layer l-heapworks"></i><i class="layer l-quantum"></i></div>
 <nav>
-  <a class="logo" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
-  <div class="nav-tag">Independent Game Studio</div>
+  <a class="logo" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
+  <ul class="jump" aria-label="Jump to a game">
+    <li><a href="#realm">Realm</a></li><li><a href="#cluster">CLUSTER</a></li><li><a href="#heapworks">Heapworks</a></li><li><a href="#quantum">Quantum</a></li>
+  </ul>
 </nav>
 <main>
-<section class="hero">
-  <div class="hero-inner">
+<section class="band hero" id="top" data-mood="studio">
+  <div class="band-inner">
     <div class="hero-copy">
-      <div class="hero-eyebrow">Indie Games &amp; Toys</div>
-      <h1>Built to<br>play. Built<br>to <em>last.</em></h1>
+      <p class="kicker">Indie Games &amp; Toys</p>
+      <h1>Built to play. Built to <em>last.</em></h1>
       <p class="hero-sub">We make small, polished games: word puzzles, physics toys, quantum sandboxes and a slow-burn fantasy mystery. No dark patterns. Just things worth your time.</p>
-      <p class="hero-cta"><a class="btn" href="#games">See the games</a> <a class="btn btn-ghost" href="https://scitsy.itch.io">Scitsy on itch.io →</a></p>
+      <p class="hero-cta"><a class="btn" href="https://scitsy.itch.io">Scitsy on itch.io →</a> <a class="btn btn-ghost" href="https://x.com/zelvralabs">@zelvralabs on X</a></p>
     </div>
-    <div class="fan">
-      <a href="https://scitsy.itch.io/realm-eternal"><img src="assets/realm_eternal_v2.webp" alt="Realm Eternal on itch.io" width="630" height="500"></a>
-      <a href="https://scitsy.itch.io/cluster"><img src="assets/cluster_v2.webp" alt="CLUSTER on itch.io" width="630" height="500"></a>
-      <a href="https://scitsy.itch.io/cluster-demo"><img src="assets/cluster_demo_v2.webp" alt="CLUSTER Demo on itch.io" width="630" height="500"></a>
-      <a href="https://scitsy.itch.io/heapworks"><img src="assets/heapworks_v2.webp" alt="Heapworks on itch.io" width="630" height="500"></a>
-      <a href="https://scitsy.itch.io/quantum-field"><img src="assets/quantum_field_v2.webp" alt="Quantum Field on itch.io" width="630" height="500"></a>
-    </div>
+    <ul class="hero-jump" id="games" aria-label="The games">
+      <li><a href="#realm"><b>01</b><strong>Realm Eternal</strong><span>Time-loop mystery</span></a></li>
+      <li><a href="#cluster"><b>02</b><strong>CLUSTER</strong><span>Word puzzle</span></a></li>
+      <li><a href="#heapworks"><b>03</b><strong>Heapworks</strong><span>Physics factory</span></a></li>
+      <li><a href="#quantum"><b>04</b><strong>Quantum Field</strong><span>Wave sandbox</span></a></li>
+    </ul>
   </div>
-  <div class="floor" aria-hidden="true"><div></div></div>
 </section>
 
-<div class="divider"></div>
-
-<section class="section" id="games">
-  <h2 class="section-label">Our Games</h2>
-
-  <article class="cluster-card glass">
-    <div class="cluster-info">
-      <div class="app-tag">Word Puzzle · Plays in your browser</div>
-      <h3 class="app-name">CLUSTER</h3>
-      <p class="app-desc">A word grouping puzzle. Sixteen words hide four secret categories, so find them all before you run out of lives. Try any 20 of the 92 puzzles free in the demo. The full game is $1, unlocks all 92, and gets new puzzles every Friday, plus a featured Daily Puzzle. Share your results without spoilers, track Stats &amp; Streaks, and play with a colorblind-friendly palette.</p>
-      <div class="feature-pills">
-        <span class="pill">92 Puzzles</span>
-        <span class="pill">New Puzzles Every Friday</span>
-        <span class="pill">8 Packs</span>
-        <span class="pill">4 Lives</span>
-        <span class="pill">Free Demo</span>
-        <span class="pill">Stats &amp; Streaks</span>
-      </div>
-      <div class="app-status"><span class="status-dot" aria-hidden="true"></span>Released · $1 on itch.io</div>
-      <div class="card-links">
-        <a class="btn" href="https://scitsy.itch.io/cluster">Get CLUSTER on itch.io →</a>
-        <a class="btn btn-ghost" href="https://scitsy.itch.io/cluster-demo">Play the free demo</a>
+<section class="band show" id="realm" data-mood="realm" aria-labelledby="realm-title">
+  <div class="band-inner">
+    <div class="show-inner">
+      <figure class="cover"><img src="assets/realm_eternal_v2.webp" alt="Realm Eternal cover art: a fantasy realm under a night sky" width="630" height="500" decoding="async"></figure>
+      <div class="show-copy">
+        <p class="kicker">Time-loop mystery · Idle RPG</p>
+        <h2 class="title" id="realm-title">Realm Eternal</h2>
+        <p class="pitch">A text-based, slow-burn fantasy time-loop mystery and idle RPG. The cycle turns. The realm remembers. Build, assign, explore, and uncover a mystery that spans lifetimes.</p>
+        <p class="pitch"><strong>Story Update 10, “The Last Page”</strong>, the final story update, closes the 16 Tellings arc: choose from 16 omens each age, and carry Insight into slow technology that lasts across ages.</p>
+        <ul class="pills"><li class="pill">Text-based</li><li class="pill">Idle RPG</li><li class="pill">Time-loop mystery</li><li class="pill">16 Omens</li><li class="pill">Insight</li><li class="pill">Story Update 10</li></ul>
+        <p class="status"><span class="status-dot dev" aria-hidden="true"></span><span>In development · Free</span></p>
+        <p><a class="btn" href="https://scitsy.itch.io/realm-eternal">Play Realm Eternal →</a></p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="cluster-preview" aria-hidden="true">
-      <div class="preview-panel">
+<section class="band show flip" id="cluster" data-mood="cluster" aria-labelledby="cluster-title">
+  <div class="band-inner">
+    <div class="show-inner">
+      <figure class="cover"><img src="assets/cluster_v2.webp" alt="CLUSTER cover art: a grid of word tiles in gold, green, blue and pink" width="630" height="500" loading="lazy" decoding="async"></figure>
+      <div class="show-copy">
+        <p class="kicker">Word puzzle</p>
+        <h2 class="title" id="cluster-title">CLUSTER</h2>
+        <p class="pitch">A word grouping puzzle. Sixteen words hide four secret categories, so find them all before you run out of lives.</p>
+        <p class="pitch"><strong>92 puzzles (368 word groups) across 8 packs</strong>, a featured Daily Puzzle with streaks, and new puzzles every Friday. Share your results without spoilers, track Stats &amp; Streaks, and play with a colorblind-friendly palette (with symbols).</p>
+        <ul class="pills"><li class="pill">92 Puzzles</li><li class="pill">368 Word Groups</li><li class="pill">8 Packs</li><li class="pill">Daily Puzzle + Streaks</li><li class="pill">New Puzzles Every Friday</li><li class="pill">Stats &amp; Streaks</li><li class="pill">Colorblind-Friendly</li></ul>
+        <p class="status"><span class="status-dot" aria-hidden="true"></span><span>Released · $1 on itch.io</span></p>
+        <p><a class="btn" href="https://scitsy.itch.io/cluster">Get CLUSTER on itch.io →</a></p>
+      </div>
+    </div>
+    <div class="cluster-extras">
+      <div class="preview-panel" aria-hidden="true">
         <div class="preview-label">How it looks</div>
         <div class="solved-rows">
-          <div class="solved-row r1">
-            <div class="solved-row-label">Things that BUZZ</div>
-            <div class="solved-row-words">BEE · PHONE · CROWD · SAW</div>
-          </div>
-          <div class="solved-row r2">
-            <div class="solved-row-label">___ BALL</div>
-            <div class="solved-row-words">FIRE · BASKET · FOOT · SNOW</div>
-          </div>
+          <div class="solved-row r1"><div class="solved-row-label">Things that BUZZ</div><div class="solved-row-words">BEE · PHONE · CROWD · SAW</div></div>
+          <div class="solved-row r2"><div class="solved-row-label">___ BALL</div><div class="solved-row-words">FIRE · BASKET · FOOT · SNOW</div></div>
         </div>
         <div class="live-tiles">
-          <div class="live-tile s">CLOUD</div>
-          <div class="live-tile">RIVER</div>
-          <div class="live-tile s">STORM</div>
-          <div class="live-tile">FORGE</div>
-          <div class="live-tile">LAMP</div>
-          <div class="live-tile s">THUNDER</div>
-          <div class="live-tile">GROVE</div>
-          <div class="live-tile s">FLASH</div>
+          <div class="live-tile s">CLOUD</div><div class="live-tile">RIVER</div><div class="live-tile s">STORM</div><div class="live-tile">FORGE</div>
+          <div class="live-tile">LAMP</div><div class="live-tile s">THUNDER</div><div class="live-tile">GROVE</div><div class="live-tile s">FLASH</div>
         </div>
         <div class="preview-label preview-cap">4 selected · tap Submit to guess</div>
       </div>
+      <div class="demo">
+        <img src="assets/cluster_demo_v2.webp" alt="CLUSTER Demo cover art" width="630" height="500" loading="lazy" decoding="async">
+        <div>
+          <h3>CLUSTER Demo</h3>
+          <p>Browse every pack and pick any 20 of the 92 puzzles to play, free.</p>
+          <p class="status"><span class="status-dot" aria-hidden="true"></span><span>Released · Free</span></p>
+          <a class="btn btn-ghost" href="https://scitsy.itch.io/cluster-demo">Play the free demo →</a>
+        </div>
+      </div>
     </div>
-  </article>
-
-  <div class="game-grid">
-    <a class="game-card glass" href="https://scitsy.itch.io/cluster-demo">
-      <img src="assets/cluster_demo_v2.webp" alt="" width="630" height="500">
-      <div class="game-body">
-        <h3>CLUSTER Demo</h3>
-        <p>Browse every pack and pick any 20 of the 92 puzzles to play, free.</p>
-        <div class="game-meta"><span class="status-dot" aria-hidden="true"></span>Released · Free</div>
-        <span class="game-link">Play on itch.io →</span>
-      </div>
-    </a>
-    <a class="game-card glass" href="https://scitsy.itch.io/quantum-field">
-      <img src="assets/quantum_field_v2.webp" alt="" width="630" height="500">
-      <div class="game-body">
-        <h3>Quantum Field</h3>
-        <p>Throw quantum waves, watch them interfere, and turn particles into music. A free sandbox.</p>
-        <div class="game-meta"><span class="status-dot" aria-hidden="true"></span>Released · Free</div>
-        <span class="game-link">Play on itch.io →</span>
-      </div>
-    </a>
-    <a class="game-card glass" href="https://scitsy.itch.io/heapworks">
-      <img src="assets/heapworks_v2.webp" alt="" width="630" height="500">
-      <div class="game-body">
-        <h3>Heapworks</h3>
-        <p>A small 2D physics factory. Every box and ball is a real rigid body. Build a line, sort the stream, keep it flowing.</p>
-        <div class="game-meta"><span class="status-dot dev" aria-hidden="true"></span>In development · Free prototype · Windows download</div>
-        <span class="game-link">Get it on itch.io →</span>
-      </div>
-    </a>
-    <a class="game-card glass" href="https://scitsy.itch.io/realm-eternal">
-      <img src="assets/realm_eternal_v2.webp" alt="" width="630" height="500">
-      <div class="game-body">
-        <h3>Realm Eternal</h3>
-        <p>The cycle turns. The realm remembers. Story Update 10, "The Last Page", completes the 16 Tellings arc: choose from 16 omens each age, and carry Insight into slow technology that lasts across ages.</p>
-        <div class="game-meta"><span class="status-dot dev" aria-hidden="true"></span>In development · Free</div>
-        <span class="game-link">Play on itch.io →</span>
-      </div>
-    </a>
   </div>
 </section>
 
-<div class="divider"></div>
+<section class="band show" id="heapworks" data-mood="heapworks" aria-labelledby="heapworks-title">
+  <div class="band-inner">
+    <div class="show-inner">
+      <figure class="cover"><img src="assets/heapworks_v2.webp" alt="Heapworks cover art: boxes and balls moving along a factory line" width="630" height="500" loading="lazy" decoding="async"></figure>
+      <div class="show-copy">
+        <p class="kicker">Physics factory</p>
+        <h2 class="title" id="heapworks-title">Heapworks</h2>
+        <p class="pitch">A small 2D physics factory. Every box and ball is a real rigid body. Build a line, sort the stream, keep it flowing.</p>
+        <p class="spec">2D · Rigid bodies · Windows download</p>
+        <ul class="pills"><li class="pill">Rigid-Body Physics</li><li class="pill">Build a Line</li><li class="pill">Sort the Stream</li><li class="pill">Free Prototype</li></ul>
+        <p class="status"><span class="status-dot dev" aria-hidden="true"></span><span>In development · Free prototype · Windows download</span></p>
+        <p><a class="btn" href="https://scitsy.itch.io/heapworks">Get Heapworks on itch.io →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<section class="section">
-  <p class="section-label">About</p>
-  <div class="about-grid">
+<section class="band show flip" id="quantum" data-mood="quantum" aria-labelledby="quantum-title">
+  <div class="band-inner">
+    <div class="show-inner">
+      <figure class="cover"><img src="assets/quantum_field_v2.webp" alt="Quantum Field cover art: glowing interference waves" width="630" height="500" loading="lazy" decoding="async"></figure>
+      <div class="show-copy">
+        <p class="kicker">Wave sandbox</p>
+        <h2 class="title" id="quantum-title">Quantum Field</h2>
+        <p class="pitch">Throw quantum waves, watch them interfere, and turn particles into music. A free sandbox.</p>
+        <ul class="pills"><li class="pill">Quantum Waves</li><li class="pill">Interference</li><li class="pill">Particles to Music</li><li class="pill">Free Sandbox</li></ul>
+        <p class="status"><span class="status-dot" aria-hidden="true"></span><span>Released · Free</span></p>
+        <p><a class="btn" href="https://scitsy.itch.io/quantum-field">Play Quantum Field →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band about" id="about" data-mood="studio">
+  <div class="band-inner about-grid">
     <div class="about-text">
+      <p class="kicker">About</p>
       <h2>Small studio.<br>Deliberate software.</h2>
       <p>Zelvra Labs is the indie studio of Scitsy, a solo developer. We build games we'd actually want to play: polished, purposeful, and free of the junk that clutters most games.</p>
     </div>
     <div class="stats">
-      <div class="stat glass"><span class="stat-num">05</span><span class="stat-label">Games on itch.io</span></div>
-      <div class="stat glass"><span class="stat-num">∞</span><span class="stat-label">Ideas queued</span></div>
-      <div class="stat glass"><span class="stat-num">0</span><span class="stat-label">Bloat tolerated</span></div>
-      <div class="stat glass"><span class="stat-num">100%</span><span class="stat-label">Independent</span></div>
+      <div class="stat"><span class="stat-num">05</span><span class="stat-label">Games on itch.io</span></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Ideas queued</span></div>
+      <div class="stat"><span class="stat-num">0</span><span class="stat-label">Bloat tolerated</span></div>
+      <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Independent</span></div>
     </div>
   </div>
 </section>
 
-<div class="divider"></div>
-
-<section class="section">
-  <p class="section-label">Contact</p>
-  <div class="contact-block glass">
+<section class="band contact" id="contact" data-mood="studio">
+  <div class="band-inner">
+    <p class="kicker">Contact</p>
     <h2>Get in touch.</h2>
     <p>Questions, feedback, or just want to say hi. We're reachable.</p>
-    <a href="mailto:ZelvraLabs@gmail.com" class="contact-link">ZelvraLabs@gmail.com →</a>
+    <div class="contact-links">
+      <a href="mailto:ZelvraLabs@gmail.com" class="contact-link">ZelvraLabs@gmail.com →</a>
+      <a href="https://x.com/zelvralabs" class="contact-link">@zelvralabs on X →</a>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <a class="logo" href="./" style="font-size:.9rem"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
-  <div class="footer-copy">© 2026 Zelvra Labs · All rights reserved · <a href="https://scitsy.itch.io">itch.io</a> · <a href="https://x.com/zelvralabs" aria-label="Zelvra Labs on X">X</a> · <a href="privacy.html">Privacy Policy</a></div>
+  <a class="logo" href="#top" style="font-size:.9rem"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zelvra<span class="dot">.</span>Labs</a>
+  <ul class="footer-links">
+    <li><a href="https://scitsy.itch.io">itch.io</a></li>
+    <li><a href="https://x.com/zelvralabs">@zelvralabs</a></li>
+    <li><a href="privacy.html">Privacy</a></li>
+    <li class="copy">© 2026 Zelvra Labs</li>
+  </ul>
 </footer>
+<script>
+(function(){
+  var b=document.body,links=[].slice.call(document.querySelectorAll('.jump a'));
+  if(!('IntersectionObserver' in window))return;
+  function set(el){
+    b.setAttribute('data-mood',el.getAttribute('data-mood'));
+    links.forEach(function(a){
+      if(a.getAttribute('href')==='#'+el.id)a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting)set(e.target)});
+  },{rootMargin:'-45% 0px -45% 0px',threshold:0});
+  [].slice.call(document.querySelectorAll('main [data-mood]')).forEach(function(s){io.observe(s)});
+})();
+</script>
 </body>
 </html>
