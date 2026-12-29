@@ -58,7 +58,12 @@ radial-gradient(620px 460px at 15% 8%,rgba(200,54,52,.14),transparent 70%),
 repeating-conic-gradient(from 0deg at 50% 45%,rgba(246,236,216,.018) 0 6deg,transparent 6deg 14deg),
 linear-gradient(160deg,#140c24,#1d1233 55%,#140c24);
 }
-body[data-mood="studio"],section[data-mood="studio"]{--paint:var(--paint-studio)}
+body[data-mood="studio"]{--paint:var(--paint-studio)}
+/* studio sections carry the full neutral token set, so they never inherit a game mood from body */
+section[data-mood="studio"]{
+--bg:#07090f;--bg-2:#0c0f1c;--surface:#0f1520;--border:rgba(255,255,255,.14);--text:#eef1f8;--muted:#a8b3c9;
+--accent:#F0C040;--accent-2:#6AADFF;--glow-1:rgba(154,107,255,.3);--glow-2:rgba(224,110,187,.24);--on-accent:#07090f;
+--font-body:var(--font-mono);--font-title:var(--font-display);--radius:14px;--frame:0 18px 50px rgba(0,0,0,.5);--paint:var(--paint-studio)}
 body[data-mood="realm"],section[data-mood="realm"]{
 --bg:#0d0b14;--bg-2:#171222;--surface:#1b1528;--border:rgba(216,168,85,.3);--text:#f1e8d4;--muted:#bdb19b;
 --accent:#d8a855;--accent-2:#e08a5a;--glow-1:rgba(176,98,52,.3);--glow-2:rgba(216,168,85,.14);--on-accent:#1a1208;
@@ -255,6 +260,13 @@ footer{border-top:1px solid var(--border);padding:1.5rem 3rem 2rem;display:flex;
 .flip .cover{order:0}
 .about-grid{gap:2.5rem}
 .cluster-extras{margin-top:3rem}
+}
+/* mid widths: keep the header on one row */
+@media (min-width:701px) and (max-width:1010px){
+nav{flex-wrap:nowrap;gap:.5rem;padding:.5rem .75rem}
+.logo{font-size:.85rem;letter-spacing:.04em;gap:.45rem;white-space:nowrap}
+.jump{gap:.2rem}
+.jump a{padding:0 .45rem;font-size:.7rem;letter-spacing:0;white-space:nowrap}
 }
 @media (max-width:700px){
 nav{padding:.25rem .75rem .5rem}
