@@ -2449,7 +2449,7 @@ function bkStart() {
   computeRates(); renderResources(); renderBuildings();
   return true;
 }
-function bkRefund(id) { const b = BUILDINGS.find(x=>x.id===id), n = G.buildings[id]||0; if(!b || n < 1) return null; const o = {}; Object.entries(buildingCost(b, n-1)).forEach(([r,v])=>{ o[r] = Math.round(v * BK_SELL); }); return o; }
+function bkRefund(id) { const b = BUILDINGS.find(x=>x.id===id), n = G.buildings[id]||0; if(!b || n < 1) return null; const o = {}; Object.entries(buildingCost(b, n-1, true)).forEach(([r,v])=>{ o[r] = Math.round(v * BK_SELL); }); return o; }
 function bkSell(id) {
   if(!backOpen() || !tellStateObj().began) return false;
   const b = BUILDINGS.find(x=>x.id===id), refund = bkRefund(id); if(!refund) return false;
@@ -3357,13 +3357,13 @@ function costFactor() { return G.ageV21 ? 1 + 0.2 * (G.prestige||0) : 1; }
 const EB_KINDS = ['farm','lumbermill','market','housing','granary'];
 // U22: m = the omen's cost multiplier (1 with no omen, so every cost is exactly as before)
 function scaleCost(c, m=1) { const f = costFactor() * m, o = {}; Object.entries(c||{}).forEach(([r,v])=>{ o[r] = Math.round(v * f); }); return o; }
-function omenBuildingCostMult(b, n) { // includes the Editor's pen and the Teller's strike through ageMod('cost.<id>')
+function omenBuildingCostMult(b, n, noEarly) { // includes the Editor's pen and the Teller's strike through ageMod('cost.<id>')
   let m = ageMod('cost.' + b.id);
   if(b.id === 'keep' && n === 0) m *= ageMod('firstKeep'); // U22: Old Walls — the first Keep only
-  if(G.ageV23 && n < 3 && EB_KINDS.includes(b.id)) m *= 1.25;
+  if(!noEarly && G.ageV23 && n < 3 && EB_KINDS.includes(b.id)) m *= 1.25;
   return m;
 }
-function buildingCost(b, n) { return scaleCost(b.cost(n), omenBuildingCostMult(b, n)); }
+function buildingCost(b, n, noEarly) { return scaleCost(b.cost(n), omenBuildingCostMult(b, n, noEarly)); }
 function spellCost(s) { return scaleCost(s.cost, ageMod('spellCost')); }
 function canAfford(costs) { return Object.entries(costs).every(([r,v])=>G.resources[r]&&G.resources[r].amount>=v); }
 function spend(costs) { Object.entries(costs).forEach(([r,v])=>{G.resources[r].amount=Math.max(0,G.resources[r].amount-v);}); }
@@ -4337,7 +4337,7 @@ function computeRates() {
 
   // Food consumption — every citizen (assigned or idle) eats
   const pop = Math.floor(G.resources.pop.amount);
-  const foodConsumption = (pop + (G.harsh ? (G.ageV23 ? 2.4 : 1) : 0)) * 0.05; // 0.05 food/sec per person (was 0.08). Story Update 4: in a harsh age you eat too
+  const foodConsumption = (pop + (G.harsh ? (G.ageV23 && pop < 1 ? 2.4 : 1) : 0)) * 0.05; // 0.05 food/sec per person (was 0.08). Story Update 4: in a harsh age you eat too (under the early-game balance, more while alone)
 
   // Mood affects all production (not consumption). Mood reads the food rate before its own penalty.
   G.resources.food.rate = prod.food - foodConsumption;
@@ -6893,7 +6893,7 @@ function runPrestige(reason) {
   G.log=[];
   lastLogSeq=-1;
   lastLoreIndex=-1;
-  if(lost) addLog('That age is gone. It counts for nothing. No one is here but you; you eat too.'); else if(!(G.resources.pop.amount >= 1)) addLog('No one is here yet but you. You eat as anyone does; a home brings people.');
+  if(lost) addLog('That age is gone. It counts for nothing. No one is here but you; you eat too.'); else if(!(G.resources.pop.amount >= 1)) addLog('No one is here yet but you. Alone, you eat more; once people live here you eat as anyone does. A home brings people.');
   const kept={}; Object.keys(G.spells).forEach(id=>{const s=SPELLS.find(x=>x.id===id); if(s&&s.persistent) kept[id]=true;});
   G.spells=kept; G.spellProgress={};
   G.spellsNotified=[];
@@ -7060,7 +7060,7 @@ function startGame(isNew=false) {
   G.lastActionTick = G.tick;
   if(isNew) {
     addLog('The hearth burns. The land is quiet. Something is waiting for you to begin.','highlight');
-    if(G.harsh) addLog('No one else is here. You eat as anyone does. Food first; a home brings people.');
+    if(G.harsh) addLog('No one else is here. Alone, you eat more; once people live here you eat as anyone does. Food first; a home brings people.');
     G.ambientFired = G.ambientFired || {};
   }
   computeRates();
