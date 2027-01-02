@@ -221,7 +221,7 @@
   /* U22-fix: an omen's own option card (one or two buttons, each at least half the card wide) */
   .omen-act-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:4px; }
   .omen-act-row .hearth-btn { min-height:44px; /* Story Update 1: a full-size tap target */ }
-  .trade-btn { padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; }
+  .trade-btn, .keeper-btn { padding:6px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; }
   .ci-label { font-family:'Cinzel',serif; font-size:.75rem; letter-spacing:.28em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:28px; opacity:.6; }
   .ci-text { font-family:'EB Garamond',serif; font-style:italic; font-size:1.05rem; line-height:1.95; color:var(--text); text-align:center; max-width:400px; }
   .ci-btn { margin-top:40px; background:transparent; border:1px solid var(--border-gold); color:var(--gold-dim); font-family:'Cinzel',serif; font-size:.75rem; letter-spacing:.22em; text-transform:uppercase; padding:9px 28px; cursor:pointer; transition:all .3s; }
@@ -372,6 +372,8 @@
   .ledger-card { margin:0 0 10px; border:1px solid var(--border-gold); border-left:2px solid var(--gold-dim); background:var(--bg-panel2); font-size:.85rem; line-height:1.5; overflow-wrap:anywhere; }
   .ledger-card[hidden] { display:none; }
   .ledger-card[open] { max-height:60vh; overflow-y:auto; }
+  #keeper-body p { margin:0; padding:0 10px 10px; }
+  .keeper-status { color:var(--text-dim); font-style:italic; }
   .ledger-card summary { cursor:pointer; padding:10px; min-height:44px; box-sizing:border-box; font-family:'Cinzel',serif; color:var(--gold); }
   .ledger-note { padding:0 10px 8px; color:var(--text-dim); font-style:italic; }
   .ledger-row { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; padding:8px 10px; border-top:1px solid var(--border); }
@@ -528,6 +530,7 @@
 
 <div id="intro-overlay">
   <div class="intro-text" id="intro-text"></div>
+  <div class="hearth-line" id="keeper-wake" style="max-width:520px;text-align:center;font-size:.9rem" hidden></div>
   <div class="omen-cards" id="omen-cards" role="group" aria-label="Choose the omen of this age" hidden></div><!-- U22 -->
   <div class="vow-row" id="vow-row" hidden></div><!-- Story Update 2: the vow of the age -->
   <div class="tell-wrap" id="telling-card" hidden></div><!-- Story Update 1: the Telling of the new age -->
@@ -558,7 +561,7 @@
 <div id="settings-overlay" onclick="if(event.target===this)closeSettings()">
   <div class="settings-panel" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="settings-head"><span>⚙ Settings</span><button class="settings-close" onclick="closeSettings()" aria-label="Close settings">✕</button></div>
-    <div class="settings-version">Realm Eternal · Story Update 10</div>
+    <div class="settings-version">Realm Eternal · Update 23</div>
     <div class="settings-note">The realm holds still while this is open.</div>
 
     <div class="settings-section">
@@ -627,7 +630,7 @@
   <h1>⚔ Realm Eternal ⚔</h1>
   <p>The cycle turns. The realm remembers.</p>
   <div class="era-badge" id="era-badge">Era I — The First Awakening</div>
-  <div class="version-label">Story Update 10</div>
+  <div class="version-label">Update 23</div>
 </header>
 
 <div class="game-layout">
@@ -653,6 +656,10 @@
         <summary id="ledger-summary"></summary>
         <div class="ledger-note">Each first ending, omen, kept vow and Telling is one Memory. Spend them on gifts for the start of every later age; nothing is refunded.</div>
         <div id="ledger-rows"></div>
+      </details>
+      <details class="ledger-card" id="keeper-card" hidden><!-- Update 23: the Keeper's clues -->
+        <summary id="keeper-summary">The Keeper</summary>
+        <div id="keeper-body"></div>
       </details>
       <details class="ledger-card" id="tech-card" hidden><!-- Story Update 8: the Slow Work -->
         <summary id="tech-summary"></summary>
@@ -725,7 +732,7 @@ let pendingLoreGlow = false;
 let zoneSoldierSelections = {};
 
 // U19: save format version. Saves without saveVersion are pre-U19 and go through migrateSave().
-const SAVE_VERSION = 33;
+const SAVE_VERSION = 34;
 
 let G = {
   saveVersion: SAVE_VERSION,
@@ -866,6 +873,8 @@ let G = {
   // Story Update 10: the finish chosen at the Last Page (null | 'close' | 'pen' | 'turn') and the omen the Pen wrote for the next age (an omen id or null).
   finish: null,
   askOmen: null,
+  // Update 23: the Keeper arc (keeperFresh() is the same shape). ch = chapters finished; at = the waking a chapter was last finished in (one per counted age); wait = an older save, which starts at its next waking; woke = how this age was woken into
+  keeper: { ch:0, step:0, t:0, at:-1, wait:false, lostAge:false, fate:null, woke:'', clues:[] },
 };
 
 // ============================================================
@@ -1868,7 +1877,7 @@ function askClick(id) { if(askTelling(id)) { _marginSig = ''; _ledgerSig = ''; r
 function ledgerToggled(el) { if(el && el.open && (Math.floor(Number(G.ledgerSeen))||0) < memoriesTotal()) { G.ledgerSeen = memoriesTotal(); renderLedger(); save(); } }
 function ledgerClick(id) { if(ledgerBuy(id)) { _ledgerSig = ''; renderLedger(); } }
 function updateOmenLines() {
-  renderLedger(); renderLastPage(); renderMargin(); renderTech();
+  renderKeeper(); renderLedger(); renderLastPage(); renderMargin(); renderTech();
   const o = G.omen ? omenDef(G.omen) : null;
   const chron = document.getElementById('chronicle-omen'), gov = document.getElementById('gov-omen');
   const set = (el, html) => { if(!el) return; setHidden(el, !html); if(html && el.innerHTML !== html) el.innerHTML = html; };
@@ -1976,8 +1985,8 @@ function tradeCardHtml() {
 function omenActBtn(kind, label, ok, aria) {
   return `<button type="button" class="hearth-btn trade-btn" onclick="omenAct('${kind}')" ${ok?'':'disabled'} aria-label="${aria}">${label}</button>`;
 }
-function omenActCard(id, title, line, buttons, note) {
-  return `<div class="hearth-card trade-card omen-act-card" id="omen-card-${id}">
+function omenActCard(id, title, line, buttons, note, domId=`omen-card-${id}`) {
+  return `<div class="hearth-card trade-card omen-act-card" id="${domId}">
     <div class="b-header"><span class="b-name">${title}</span></div>
     <div class="hearth-line">${line}</div>
     <div class="omen-act-row">${buttons}</div>${note ? `<div class="hearth-why">${note}</div>` : ''}
@@ -2974,6 +2983,173 @@ function tellActCardsHtml() {
   return omenActCard('guest', '🏮 A traveller at the door', `${LAMP_FOLK[w.who % LAMP_FOLK.length]} stands in the lamplight, hoping for a bed.`,
     btn('host', `Host them (−${c} ${ic.food})`, hostable, `Host the traveller for ${c} food`) + btn('send', 'Send them on', true, 'Send the traveller on'),
     `Hosted, they leave ${g.name} (${g.short}, all age). Sent on, they take nothing and cost nothing.`) + duel;
+}
+// ---- Update 23: "Who Lit the Hearth?" Story only: no rate, cost or yield changes, and nothing here is drawn at random.
+function keeperFresh() { return { ch:0, step:0, t:0, at:-1, wait:false, lostAge:false, fate:null, woke:'', clues:[] }; }
+function keeperState() { if(!G.keeper || typeof G.keeper!=='object' || Array.isArray(G.keeper)) G.keeper = keeperFresh(); return G.keeper; }
+const KEEPER_WATCH_TICKS = 600; // 60 running seconds
+// clue id -> [text, the line added for a Steward who has starved]; an id ending in 'h' shows both
+const KEEPER_CLUES = {
+  c1:  ['Near dawn a hand fed the fire one stick and drew back into the dark. A blanket that is not yours lay folded on the stone, still warm. Someone is keeping this hearth for you.',
+        'The hand was very thin. You know how thin a hand gets in an age that is not counted.'],
+  c2w: ['In the morning your timber is split and stacked, the cord knotted the way you knot it. Scratched on the bowl: "Thank you. I was a Steward too."',
+        'Below it, smaller: "You have been as hungry as I was. I could tell."'],
+  c2n: ['In the morning the bowl is still empty. Scratched on the stone under it: "I had nothing to leave either, when I was a Steward."',
+        'Below it, smaller: "You know that kind of nothing."'],
+  c3:  ['They came through the gate: a Steward\'s ring hung loose on a starved finger. "My age ran out of bread," they said. "It was not counted. Nothing was built on it."',
+        '"Yours was not either, once," they added. "You got up. I could not."'],
+  c4:  ['At the end of the trail your soldier found a cold hearth, a broom, and a granary swept to the boards. On the lintel is a tally of ages. It stops one short of yours.',
+        'One mark beside the tally is fresh, for the age you lost.'],
+  c5s: ['"Then I will keep it," they said, and took the broom down from the wall. Some wakings you will find the ash already swept.',
+        '"Neither of us will let it go hungry again."'],
+  c5r: ['They banked the fire once, properly, the way a Steward does, and did not get up again. You count their age aloud. It is counted now.',
+        'You count your own lost one after it, under your breath.'],
+};
+// Tellings whose raids are not ordinary ones (or that have none): the gate chapter waits for a later age
+const KEEPER_QUIET = { lamplit:1, rival:1, reader:1, backwards:1 };
+const keeperQuiet = () => !!KEEPER_QUIET[tellingId()];
+// An open raid warning, before the true number is known
+function keeperGateReady() { return !keeperQuiet() && !!G.raid && !G.raid.revealed && G.raid.left > RAID_REVEAL_TICKS; }
+const keeperHold = () => Math.floor(G.resources.pop.amount) < 4 ? 1 : 2;
+// A soldier came home from Whispering Vale (live or away): the trail, if that is the chapter
+function keeperTrail() { if(keeperOpen() && keeperState().ch === 3) keeperDone(keeperClueId('c4')); }
+function keeperName(fate, clue) {
+  keeperState().fate = fate;
+  keeperDone(keeperClueId(clue));
+  if(noteGoal('keeper:named')) addLog('📖 The Keeper is named. It is a Memory.', 'highlight');
+  renderLedger();
+}
+const keeperHungry = () => (Math.floor(Number(G.losses))||0) > 0;
+const keeperClueId = id => id + (keeperHungry() ? 'h' : '');
+function keeperClue(id) { const h = id.endsWith('h'), c = KEEPER_CLUES[h ? id.slice(0, -1) : id]; return c ? c[0] + (h ? ' ' + c[1] : '') : ''; }
+// May the next chapter move in this age? (never twice in one counted age, never mid-age on an older save)
+function keeperOpen() { const k = keeperState(); return !k.wait && !k.lostAge && !k.fate && k.ch < 5 && (G.prestige||0) > k.at && !G.prestigePending; }
+// Chapter 1 waits for a little early play, so the first seconds of a new game are the player's own
+function keeperShowing() {
+  const k = keeperState(); if(!keeperOpen()) return false;
+  return k.ch > 0 || k.step > 0 || (Number(G.stats && G.stats.ageActiveSec)||0) >= 20 || Object.values(G.buildings||{}).some(n=>n > 0);
+}
+// A line from the Keeper at a waking. After a keep ending it answers the intro's cold hearth.
+function keeperWakeLine() {
+  const k = keeperState(), h = keeperHungry();
+  if(k.woke === 'famine') return h ? 'A dry voice, close to your ear: "Now you know what an uncounted age feels like. Get up. I never did."' : '';
+  if(!k.woke) return '';
+  const sharp = h ? ' You have starved to the end of an age. So did they.' : '';
+  if(k.woke === 'keep') return (k.fate === 'rest' ? 'The hearth was cold, and the ash lay unswept. Someone used to come here before you struck the flint.'
+    : 'The hearth was cold, yet the ash was already swept. Someone was here before you struck the flint.') + sharp;
+  const lines = ['', 'A blanket lies folded by the hearth. It is not yours.', 'There is a washed bowl on the step, turned to face the door.', 'Someone has wiped the latch of the gate clean.', 'Bare footprints cross the threshold and go back out.',
+    k.fate === 'stay' ? 'The ash is already swept. "Good morning, Steward."' : 'The ash is yours to sweep now. You leave a clean ring in it, the way they did.'];
+  return (lines[k.ch]||'') + (lines[k.ch] ? sharp : '');
+}
+function keeperLose(msg) {
+  const k = keeperState();
+  k.lostAge = true; k.step = 0; k.t = 0;
+  addLog(`🕯 ${msg} The thread is lost for this age.`, 'omen'); showToast(msg + ' The thread is lost for this age.');
+  keeperRefresh();
+}
+function keeperDone(clue) {
+  const k = keeperState();
+  k.ch++; k.step = 0; k.t = 0; k.at = G.prestige||0;
+  k.clues.push(clue);
+  addLog(`🕯 ${keeperClue(clue)}`, 'discovery');
+  if(!_awayRun) showToast('The Keeper: a new clue is kept in the Chronicle.');
+  keeperRefresh();
+}
+function keeperRefresh() { renderKeeper(); if(!_awayRun) { renderLog(); renderBuildings(); } }
+const keeperLeaveCost = () => Math.round(5 * costFactor()); // timber, never food
+// Live play only (from tick()): the watch by the fire, and a hearth gone cold while the bowl waits
+function keeperTick() {
+  const k = keeperState(); if(!keeperOpen()) return;
+  if(k.ch === 0 && k.step === 1) {
+    if(!G.hearthLit) { keeperLose('The hearth goes cold before the watch is done. Whoever tends it will not come to a dead fire.'); return; }
+    k.t++;
+    if(k.t >= KEEPER_WATCH_TICKS) keeperDone(keeperClueId('c1'));
+    else if(k.t % 10 === 0) renderBuildings();
+  } else if(k.ch === 1 && G.raidsOn && !G.hearthLit) keeperLose('The fire went cold and the bowl was left in the dark.');
+}
+function keeperAct(kind) {
+  if(!keeperShowing()) return false;
+  const k = keeperState();
+  if(k.ch === 0 && k.step === 0 && kind === 'watch' && G.hearthLit) { k.step = 1; k.t = 0; addLog('🕯 You sit down by the fire to watch.', 'highlight'); keeperRefresh(); }
+  else if(k.ch === 0 && k.step === 0 && kind === 'sweep') keeperLose('You sweep the ash flat. By morning there are no prints.');
+  else if(k.ch === 1 && kind === 'wood' && G.resources.wood.amount >= keeperLeaveCost()) { G.resources.wood.amount -= keeperLeaveCost(); keeperDone(keeperClueId('c2w')); renderResources(); }
+  else if(k.ch === 1 && kind === 'nothing') keeperDone(keeperClueId('c2n'));
+  else if(k.ch === 1 && kind === 'away') keeperLose('You turn the bowl over and walk away.');
+  else if(k.ch === 2 && kind === 'open' && keeperGateReady()) {
+    G.raid.gate = keeperHold();
+    keeperDone(keeperClueId('c3'));
+    computeRates(); renderResources(); updateOmenBar();
+  }
+  else if(k.ch === 2 && kind === 'bar' && keeperGateReady()) keeperLose('You drop the bar. By the time the walls are quiet, no one is outside.');
+  else if(k.ch === 3 && kind === 'trail' && !G.exploreProgress.whispering_vale) {
+    const vale = ZONES.find(z=>z.id==='whispering_vale');
+    if(exploreBlockReason(vale, 1)) return false;
+    zoneSoldierSelections[vale.id] = 1;
+    startExplore(vale.id);
+    renderBuildings();
+  }
+  else if(k.ch === 4 && kind === 'stay') keeperName('stay', 'c5s');
+  else if(k.ch === 4 && kind === 'rest') keeperName('rest', 'c5r');
+  else return false;
+  recordAction(); save();
+  return true;
+}
+function keeperBtn(kind, label, ok=true, aria=label) {
+  return `<button type="button" class="hearth-btn keeper-btn" onclick="keeperAct('${kind}')" ${ok?'':'disabled'} aria-label="${aria}">${label}</button>`;
+}
+// One card in the Kingdom list, beside (never instead of) the omen and Telling cards
+// (not an omen card: its own id and button class)
+const keeperActCard = (title, line, buttons, note) => omenActCard('keeper', title, line, buttons, note, 'keeper-act-card');
+function keeperCardHtml() {
+  if(!keeperShowing()) return '';
+  const k = keeperState(), h = keeperHungry();
+  if(k.ch === 0) {
+    const line = 'The ash has been swept into a neat ring, and a footprint that is not yours is pressed into its edge. Someone tends this fire when you are not looking.'
+      + (h ? ' You know this shape in the ash: someone sat here hungry, in an age nobody counted.' : '');
+    if(k.step === 1) return keeperActCard('🕯 Ash on the Hearth', `You are watching the fire. ${Math.ceil((KEEPER_WATCH_TICKS - k.t)/10)} seconds to go.`, '', 'Keep the hearth burning. If it goes cold, the thread is lost for this age.');
+    return keeperActCard('🕯 Ash on the Hearth', line, keeperBtn('watch', 'Watch the fire', !!G.hearthLit) + keeperBtn('sweep', 'Sweep the ash'),
+      G.hearthLit ? 'Watching takes 60 seconds with the hearth burning. Sweeping ends this for the age.' : 'Light the hearth to watch it. Sweeping ends this for the age.');
+  }
+  if(k.ch === 1) { const c = keeperLeaveCost();
+    return keeperActCard('🪵 Something Left Out', 'The blanket is gone. In its place is a bowl, washed and empty, turned to face the door.' + (h ? ' You know what an empty bowl asks.' : ''),
+      keeperBtn('wood', `Leave timber (−${c} ${RESOURCE_ICONS.wood})`, G.resources.wood.amount >= c, `Leave ${c} timber by the bowl`) + keeperBtn('nothing', 'Leave nothing') + keeperBtn('away', 'Turn away'),
+      'No food is asked. Turning away, or a cold hearth once raiders can come, loses the thread for this age.'); }
+  if(k.ch === 2) { if(!keeperGateReady()) return '';
+    const n = keeperHold();
+    return keeperActCard('🚪 Someone at the Gate', 'Raiders are on the ridge, and someone small and grey stands outside the gate, not knocking.' + (h ? ' They are thin the way you were thin.' : ''),
+      keeperBtn('open', `Open the gate (${n} held)`, true, `Open the gate. ${n} defender${n>1?'s are':' is'} held off the walls for this raid.`) + keeperBtn('bar', 'Bar the gate'),
+      `Opening holds ${n} defender${n>1?'s':''} at the gate, off the walls for this one raid. Barring loses the thread for this age.`); }
+  if(k.ch === 3) { const vale = ZONES.find(z=>z.id==='whispering_vale'), out = !!G.exploreProgress[vale.id];
+    const why = out ? '' : exploreBlockReason(vale, 1);
+    return keeperActCard('👣 The Trail in the Vale', `Bare footprints lead from the gate toward ${getZoneName(vale)}.` + (h ? ' Each step is short, a hungry walk.' : ''),
+      keeperBtn('trail', out ? 'Out in the fog' : 'Follow the trail', !out && !why, out ? 'Soldiers are already in the vale' : 'Send one soldier after the footprints'),
+      why ? why + '.' : 'Any expedition there that brings someone home follows the trail.'); }
+  if(k.ch === 4) return keeperActCard('🕯 The Naming', 'The Keeper sits by your fire and waits. You know them now: a Steward of an age lost to famine, who kept your hearth so that yours would be counted.'
+      + (h ? ' You are the one person who knows what that cost.' : ''),
+    keeperBtn('stay', 'Ask them to stay') + keeperBtn('rest', 'Let them rest'), 'Either choice is for good.');
+  return '';
+}
+function keeperStatus() {
+  const k = keeperState();
+  if(k.fate) return k.fate === 'stay' ? 'You asked them to stay.' : 'You let them rest.';
+  if(k.lostAge) return 'The thread is lost for this age. It can be picked up again in a later one.';
+  if(k.wait || G.prestige <= k.at) return 'Nothing more this age. The next sign comes in a later one.';
+  if(k.ch === 2) return keeperQuiet() ? 'This Telling sends no ordinary raiders to the ridge, so the gate stays quiet. The visitor will wait for a later age.'
+    : 'The next sign comes when raiders are on the ridge.';
+  return '';
+}
+let _keeperSig = '';
+function renderKeeper() {
+  const card = document.getElementById('keeper-card'); if(!card) return;
+  const k = keeperState(), show = k.ch > 0 || k.lostAge || k.step > 0;
+  setHidden(card, !show); if(!show) return;
+  const status = keeperStatus(), wake = keeperWakeLine();
+  const html = (wake ? `<p class="keeper-status">${wake}</p>` : '') + k.clues.map(id=>`<p class="keeper-clue">${keeperClue(id)}</p>`).join('') + (status ? `<p class="keeper-status">${status}</p>` : '');
+  const sum = `The Keeper: ${k.ch} of 5`, sig = sum + html;
+  if(sig === _keeperSig) return;
+  _keeperSig = sig;
+  document.getElementById('keeper-summary').textContent = sum;
+  document.getElementById('keeper-body').innerHTML = html;
 }
 function omenActCardsHtml() {
   const ic = RESOURCE_ICONS, out = [];
@@ -4513,6 +4689,7 @@ function bankHearth() {
   if(!G.hearthLit) return false;
   G.hearthLit = false;
   hearthDarkOmen();
+  keeperTick();
   recordAction();
   computeRates();
   renderResources();
@@ -4592,8 +4769,9 @@ function raidDefence() {
     keep: getBuildingCount('keep') >= 1 ? Math.ceil(0.10*P*ageMod('keepDef')) : 0,
     hold: G.ageChoice==='hold' ? Math.ceil(0.15*P) : 0,
     wall: ageMod('wallMend', 0) > 0 ? wallSections() * Math.ceil(ageMod('wallMend', 0) * P) : 0, // U22-fix: Old Walls
+    gate: G.raid ? Math.max(0, Math.floor(G.raid.gate||0)) : 0, // Update 23: held at the gate for the Keeper, this raid only
   };
-  d.total = d.soldiers + d.idle + d.muster + d.hearth + d.keep + d.hold + d.wall;
+  d.total = Math.max(0, d.soldiers + d.idle + d.muster + d.hearth + d.keep + d.hold + d.wall - d.gate);
   return d;
 }
 function clampMuster() {
@@ -4692,6 +4870,7 @@ function startRaid(opts={}) {
     + (G.raid.tribute ? ` Their riders ask ${fmt(G.raid.tribute)} gold to turn back.` : ''); // U22: Years of Tribute
   addLog(msg + taught, 'omen');
   showToast(msg + taught, taught ? 9000 : 6000);
+  if(keeperState().ch === 2 && keeperShowing() && keeperGateReady()) addLog('🕯 Someone stands outside the gate, not knocking.', 'omen');
   renderBuildings();
   if(activeTab==='explore' && G.spireStage>=3) renderSpirePanel();
   return true;
@@ -4951,7 +5130,7 @@ function defenceLineText() {
   const one = src.length === 1 && /^the /.test(src[0]); // "the hearth", "the Keep", "the old wall" alone: singular
   const who = src.length ? `${cap1(joinWords(src))} ${one ? 'stands' : 'stand'} on the walls.` : 'No one stands on the walls.';
   const path = ageChoiceWords(); // "You ride out after them." / "You hold the walls."
-  return `${cap1(verdict)}. ${who}${path ? ' ' + path : ''}`;
+  return `${cap1(verdict)}. ${who}${d.gate ? ' Some are held at the gate.' : ''}${path ? ' ' + path : ''}`;
 }
 function updateDefenceLine() {
   const el = document.getElementById('defence-breakdown'); if(!el) return;
@@ -5201,6 +5380,7 @@ function tick() {
 
   latchRaidsOn(); // U20: 8 people -> raids are on for the rest of the age
   checkHearth();  // U20
+  keeperTick();   // Update 23
   tickRaid();     // U20: countdown, reveal, arrival (only here — frozen while hidden, closed or paused)
   tickUnease();   // U20
   if((G.ueLineCd||0) > 0) G.ueLineCd--; // U20: hearth-dark line cooldown runs only in live play
@@ -5525,6 +5705,7 @@ function resolveExpeditionIfDone(zid, away) {
       const returned = Math.min(survived, Math.max(0, returnRoom));
       const stranded = survived - returned;
       killPopulation(lost + stranded); // U19: the dead and the stranded leave the population
+      if(zid === 'whispering_vale' && survived > 0) keeperTrail(); // Update 23
       if(returned > 0) {
         G.resources.soldiers.amount = Math.min(G.resources.soldiers.cap, G.resources.soldiers.amount + returned);
         if(!G.zoneSurvivors) G.zoneSurvivors={};
@@ -5803,7 +5984,7 @@ function renderBuildings() {
   const list=document.getElementById('building-list');
   if(!list) return;
   const deployed=soldiersDeployed();
-  list.innerHTML=hearthCardHtml()+tradeCardHtml()+omenActCardsHtml()+BUILDINGS.map(b=>{ // U20: the Hearth card comes first (U22: then the Merchant Tide stalls)
+  list.innerHTML=hearthCardHtml()+tradeCardHtml()+keeperCardHtml()+omenActCardsHtml()+BUILDINGS.map(b=>{ // U20: the Hearth card comes first (U22: then the Merchant Tide stalls)
     if(!isBuildingUnlocked(b)) return '';
     const n=getBuildingCount(b.id), cost=buildingCost(b, n), affordable=canAfford(cost);
     // Production buildings show slots; storage show cap bonus; keep/barracks show effect
@@ -6431,6 +6612,7 @@ function migrateSave(s) {
     if(!ok) s.raid = null;
     else {
       r.muster = Math.max(0, Math.floor(num(r.muster, 0)));
+      if('gate' in r) r.gate = Math.min(2, Math.max(0, Math.floor(num(r.gate, 0))));
       r.musterLate = Math.max(0, Math.min(r.muster, Math.floor(num(r.musterLate, 0)))); // U20 fix: late musters
       s.raidsOn = true; // a raid in progress means raids are on
       // band size word (fixed at spawn); a raid saved without it is judged from the middle of its range
@@ -6631,6 +6813,18 @@ function migrateSave(s) {
     s.ageV23 = (s.ageV23 === true);
     s.hands = Math.min(HANDS_MAX, Math.max(0, num(s.hands, HANDS_MAX)));
   });
+  // Update 23: the Keeper. A save with none is older than the arc: it waits for its next waking, so nothing appears mid-age. Idempotent.
+  step('s12', ()=>{
+    const k = s.keeper;
+    if(!k || typeof k!=='object' || Array.isArray(k)) { s.keeper = Object.assign(keeperFresh(), { wait:true }); return; }
+    const whole = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(num(v, lo))));
+    const fate = (k.fate==='stay' || k.fate==='rest') ? k.fate : null;
+    const ch = fate ? 5 : whole(k.ch, 0, 4);
+    const step = (ch===0 && whole(k.step, 0, 1)) ? 1 : 0;
+    s.keeper = { ch, step, t:step ? whole(k.t, 0, 599) : 0, at:whole(k.at, -1, 1e9), wait:k.wait===true, lostAge:k.lostAge===true, fate,
+      woke:(typeof k.woke==='string' && (k.woke==='famine' || ENDING_KINDS.includes(k.woke))) ? k.woke : '',
+      clues:[...new Set((Array.isArray(k.clues) ? k.clues : []).filter(x=>typeof x==='string' && x.length < 5))].slice(0, 8) };
+  });
   // Ghost-worker clamp, same rule as every tick (needs live G for slot/soldier lookups)
   step('clampCitizens', ()=>{ if(s===G) clampCitizens(); });
   // U20: nobody can stand mustered on the walls who isn't at work (after the citizen clamp above)
@@ -6711,6 +6905,7 @@ function load() {
       if(!saved || saved.asks===undefined) G.asks=0;
       if(!saved || saved.finish===undefined) G.finish=null;
       if(!saved || saved.askOmen===undefined) G.askOmen=null;
+      if(!saved || saved.keeper===undefined) G.keeper=undefined; // Update 23: migrateSave step s12 fills it
       if(saved && Number(saved.saveVersion) > SAVE_VERSION) _newerSave = true;
       const defs={gold:{amount:10,rate:0,cap:500},wood:{amount:20,rate:0,cap:300},food:{amount:20,rate:0,cap:300},mana:{amount:0,rate:0,cap:200},pop:{amount:2,rate:0,cap:8},soldiers:{amount:0,rate:0,cap:50}};
       Object.entries(defs).forEach(([k,d])=>{ if(!G.resources[k]) G.resources[k]=d; });
@@ -6945,7 +7140,9 @@ function runPrestige(reason) {
   G.omenOffer = rollOmenOffer(endedOmen);
   if(G.finish === 'pen' && G.askOmen && omenDef(G.askOmen)) G.omenOffer = [G.askOmen]; // Story Update 10: the Steward wrote it
   G.askOmen = null;
+  Object.assign(keeperState(), { step:0, t:0, lostAge:false, wait:false, woke:lost ? 'famine' : reason }); // Update 23
   G.ageStartTick = G.tick;
+  { const kw = keeperWakeLine(); if(kw) addLog(`🕯 ${kw}`, 'highlight'); } // Update 23
   G.omenState = {};
   _omenPick = null;
   // Story Update 1: the Teller draws the Telling of the new age (held in tellOffer until Wake is pressed; a reload shows it again)
@@ -6997,6 +7194,8 @@ function showIntroStep(idx) {
   const cards = document.getElementById('omen-cards');
   const omenStep = !!(step && step.omen);
   const tellStep = !!(step && step.telling);
+  const kwake = document.getElementById('keeper-wake'); // Update 23: the Keeper's waking line, on the Telling step
+  if(kwake) { kwake.textContent = tellStep ? keeperWakeLine() : ''; kwake.hidden = !kwake.textContent; }
   const tcard = document.getElementById('telling-card');
   if(tcard) { tcard.hidden = !tellStep; tcard.innerHTML = tellStep ? tellingCardHtml(tellingDef(tellingId()) || TELLINGS[0]) : ''; }
   if(overlay) overlay.classList.toggle('omen-step', omenStep || tellStep);
